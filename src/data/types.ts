@@ -17,6 +17,9 @@ export type Entry = {
   minutes: number; // 1:30 = 90; timer sessions keep seconds as a fraction (25 s = 0.4167)
   source: 'timer' | 'manual' | 'import';
   importId?: string;
+  /** Timer sessions only (since 30 Nov 2026): clock times of the session, kept for v2 (show "10:15–12:40"). Not shown yet. */
+  startedAt?: ISODateTime;
+  endedAt?: ISODateTime;
 };
 
 export type RunningTimer = {
