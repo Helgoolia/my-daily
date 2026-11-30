@@ -13,6 +13,12 @@ describe('timer', () => {
     expect(data.entries).toMatchObject([{ taskId, date: '2026-11-20', minutes: 90, source: 'timer' }]);
   });
 
+  it('keeps the clock times of the session (for v2)', () => {
+    let { data, taskId } = addTaskToWeek(emptyData(), 'A', at(9));
+    data = stopTimer(startTimer(data, taskId!, at(10, 15)), at(12, 40));
+    expect(data.entries[0]).toMatchObject({ startedAt: at(10, 15).toISOString(), endedAt: at(12, 40).toISOString() });
+  });
+
   it('keeps short sessions so they add up', () => {
     let { data, taskId } = addTaskToWeek(emptyData(), 'A', at(9));
     for (let i = 0; i < 4; i++) {

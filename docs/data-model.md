@@ -29,6 +29,8 @@ type Entry = {
   minutes: number;          // 1:30 = 90; timer sessions keep seconds as a fraction
   source: "timer" | "manual" | "import";
   importId?: string;        // set when source = "import"
+  startedAt?: string;       // timer sessions only (since 30 Nov 2026): ISO date-time the session started
+  endedAt?: string;         //   … and ended (Stop, switching task, or the time chosen in "Stop at…"). Kept for v2: clock times of a session
 };
 
 type RunningTimer = {

@@ -13,7 +13,18 @@ export function stopTimer(data: AppData, now = new Date()): AppData {
   const minutes = Math.max(0, (now.getTime() - started.getTime()) / 60_000);
   const entries: Entry[] =
     minutes >= 1 / 60
-      ? [...data.entries, { id: newId(), taskId: data.timer.taskId, date: toISODate(started), minutes, source: 'timer' }]
+      ? [
+          ...data.entries,
+          {
+            id: newId(),
+            taskId: data.timer.taskId,
+            date: toISODate(started),
+            minutes,
+            source: 'timer',
+            startedAt: data.timer.startedAt,
+            endedAt: now.toISOString(),
+          },
+        ]
       : data.entries;
   return { ...data, entries, timer: null };
 }
