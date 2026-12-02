@@ -131,7 +131,7 @@ export function Sidebar({ data, now, onCollapse, onHome, onAddToWeek, onUnhide, 
           />
         ) : (
           // Double-click renames; a single click never does
-          <span {...MASK} className="task-item-name t-body-s-medium" onDoubleClick={() => setEditing(task.id)}>{task.name}</span>
+          <span {...MASK} translate="no" className="task-item-name t-body-s-medium" onDoubleClick={() => setEditing(task.id)}>{task.name}</span>
         )}
         <span className="task-item-side">
           <span className="row-more">

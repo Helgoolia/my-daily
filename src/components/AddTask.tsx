@@ -159,7 +159,7 @@ export function AddTask({
                 onMouseEnter={() => setActive(i)}
                 onClick={() => choose(i)}
               >
-                <span {...MASK} className="t-body-m-medium suggestion-name">{s.name}</span>
+                <span {...MASK} translate="no" className="t-body-m-medium suggestion-name">{s.name}</span>
                 <span className="t-body-s suggestion-meta">{s.meta}</span>
               </div>
             ))}
