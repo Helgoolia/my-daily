@@ -27,8 +27,16 @@ export function NarrowStub({ lang }: { lang: Lang }) {
   return (
     <main className="too-narrow">
       <LogoMark />
-      <h1 className="t-body-m-medium">{t(lang, phone ? 'phoneTitle' : 'tooNarrowTitle')}</h1>
-      <p className="t-body-s">{t(lang, phone ? 'phoneBody' : 'tooNarrowBody')}</p>
+      {/* Figma: 5 · Narrow windows → Phone · 390 / Too narrow · 600 — title one line, reason, then what to do (secondary) */}
+      <h1 className="t-heading-m">{t(lang, phone ? 'phoneTitle' : 'tooNarrowTitle')}</h1>
+      {phone ? (
+        <>
+          <p className="t-body-m too-narrow-reason">{t(lang, 'phoneReason')}</p>
+          <p className="t-body-m">{t(lang, 'phoneAction')}</p>
+        </>
+      ) : (
+        <p className="t-body-m">{t(lang, 'tooNarrowBody')}</p>
+      )}
       {phone && (
         <button type="button" className="button button-secondary too-narrow-copy" onClick={copy} aria-live="polite">
           {t(lang, copied ? 'linkCopied' : 'copyLink')}
