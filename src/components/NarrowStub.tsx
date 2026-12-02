@@ -27,13 +27,13 @@ export function NarrowStub({ lang }: { lang: Lang }) {
   return (
     <main className="too-narrow">
       <LogoMark />
-      {/* Figma: 5 · Narrow windows → Phone · 390 / Too narrow · 600 — title one line, reason, then what to do (secondary) */}
+      {/* Figma: 5 · Narrow windows → Phone · 390 / Too narrow · 600 — title one line, then reason + what to do (secondary, 8 px further down) */}
       <h1 className="t-heading-m">{t(lang, phone ? 'phoneTitle' : 'tooNarrowTitle')}</h1>
       {phone ? (
-        <>
-          <p className="t-body-m too-narrow-reason">{t(lang, 'phoneReason')}</p>
+        <div className="too-narrow-subtitle">
+          <p className="t-body-m">{t(lang, 'phoneReason')}</p>
           <p className="t-body-m">{t(lang, 'phoneAction')}</p>
-        </>
+        </div>
       ) : (
         <p className="t-body-m">{t(lang, 'tooNarrowBody')}</p>
       )}
