@@ -25,6 +25,15 @@ export const recording =
   inBrowser && import.meta.env.PROD && location.hostname === HOST && !params.has('demo') && !location.hash.startsWith('#s=');
 
 /** "Natasha K." → "natasha-k"; empty when nothing usable is left. */
+/** The saved ?t= tag, if any (to pass it on in links the tester sends to their computer). */
+export function savedTesterTag(): string | null {
+  try {
+    return localStorage.getItem(TESTER_KEY);
+  } catch {
+    return null;
+  }
+}
+
 export function testerTag(raw: string): string {
   return raw
     .trim()
