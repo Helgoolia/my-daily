@@ -203,7 +203,7 @@ export function WeekGrid({ data, monday, now, onStart, onStop, onAddTask, onPick
             validate={(name) => nameError(task.id, name)}
                   />
                 ) : (
-                  <span {...MASK} className="task-name t-body-m-medium" onDoubleClick={() => setEditing(task.id)}>
+                  <span {...MASK} translate="no" className="task-name t-body-m-medium" onDoubleClick={() => setEditing(task.id)}>
                     {task.name}
                   </span>
                 )}

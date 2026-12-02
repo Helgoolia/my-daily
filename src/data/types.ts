@@ -57,12 +57,18 @@ export type AppData = {
   lastImport: ImportBatch | null;
 };
 
+/** First run: Ukrainian for Ukrainian- or Russian-language browsers, English otherwise. Changed later by the UA/EN switch. */
+export function browserLanguage(): Settings['language'] {
+  const langs = typeof navigator === 'undefined' ? [] : navigator.languages?.length ? navigator.languages : [navigator.language];
+  return langs.some((l) => /^(uk|ru)\b/i.test(l ?? '')) ? 'uk' : 'en';
+}
+
 export const emptyData = (): AppData => ({
   version: 1,
   tasks: [],
   entries: [],
   timer: null,
   weeks: {},
-  settings: { theme: 'system', language: 'en', sort: 'most-tracked' },
+  settings: { theme: 'system', language: browserLanguage(), sort: 'most-tracked' },
   lastImport: null,
 });
