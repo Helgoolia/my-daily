@@ -30,7 +30,7 @@ import { download, exportCsv, exportFileName } from './lib/csv';
 import { addDays, formatMinutes, fromISODate, mondayOf, toISODate } from './lib/time';
 import { useAppData, useMedia, useNow } from './lib/useAppData';
 import { recording } from './lib/clarity';
-import { LogoMark } from './components/Logo';
+import { NarrowStub } from './components/NarrowStub';
 
 const LAST_SEEN_KEY = 'mydaily-last-seen';
 const KEPT_KEY = 'mydaily-kept-session';
@@ -235,15 +235,7 @@ export default function App() {
   }, [title, runningTask]);
 
   // < 768: an honest stub instead of a squeezed grid; a running timer keeps counting (tab title too)
-  if (tooNarrow) {
-    return (
-      <main className="too-narrow">
-        <LogoMark />
-        <h1 className="t-body-m-medium">{t(lang, 'tooNarrowTitle')}</h1>
-        <p className="t-body-s">{t(lang, 'tooNarrowBody')}</p>
-      </main>
-    );
-  }
+  if (tooNarrow) return <NarrowStub lang={lang} />;
 
   return (
     <div className="layout">
