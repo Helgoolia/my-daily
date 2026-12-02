@@ -29,7 +29,6 @@ import { allTimeTotal, minutesFor } from './lib/totals';
 import { download, exportCsv, exportFileName } from './lib/csv';
 import { addDays, formatMinutes, fromISODate, mondayOf, toISODate } from './lib/time';
 import { useAppData, useMedia, useNow } from './lib/useAppData';
-import { recording } from './lib/clarity';
 import { NarrowStub } from './components/NarrowStub';
 
 const LAST_SEEN_KEY = 'mydaily-last-seen';
@@ -227,7 +226,8 @@ export default function App() {
     ? minutesFor(data.entries, data.timer.taskId, toISODate(new Date(data.timer.startedAt))) + runningMinutes
     : 0;
   // While Clarity records (tests only) the name stays out: it records <title> text unmasked
-  const title = runningTask ? `${formatMinutes(runningCellMinutes)} · ${recording ? 'My Daily' : runningTask.name}` : 'My Daily';
+  // Task name in the tab for everyone again: Clarity shows only the URL, not the page title (checked 2 Dec)
+  const title = runningTask ? `${formatMinutes(runningCellMinutes)} · ${runningTask.name}` : 'My Daily';
   useEffect(() => {
     document.title = title;
     const icon = document.getElementById('favicon') as HTMLLinkElement | null;
