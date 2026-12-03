@@ -244,6 +244,17 @@ export function WeekGrid({ data, monday, now, onStart, onStop, onAddTask, onPick
           );
         })}
 
+        {/* First visit (Figma 9 · Empty state): a message in the first row's slot, same height,
+            so the first task takes its place. Only when there are no tasks at all. */}
+        {data.tasks.length === 0 && (
+          <div className="row row-empty" role="row">
+            <div className="cell empty-message" role="cell">
+              <span className="t-body-m-medium">{t(lang, 'emptyTitle')}</span>
+              <span className="t-body-s">{t(lang, 'emptyLine')}</span>
+            </div>
+          </div>
+        )}
+
         {tasks.length > 0 && (
           <div className="row row-total" role="row">
             <div className="cell cell-task t-body-m cell-muted" role="rowheader">{t(lang, 'total')}</div>
@@ -268,6 +279,7 @@ export function WeekGrid({ data, monday, now, onStart, onStop, onAddTask, onPick
         getSuggestions={(q) => suggestions(data, q, lang, now)}
         onAdd={(name) => { flashTask.current = onAddTask(name); }}
         onPick={onPickTask}
+        firstTask={data.tasks.length === 0}
       />
     </section>
   );

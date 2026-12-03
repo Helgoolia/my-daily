@@ -1,4 +1,4 @@
-import { IconCornerDownLeft, IconPlus } from '@tabler/icons-react';
+import { IconPlus } from '@tabler/icons-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { Settings } from '../data/types';
@@ -15,6 +15,9 @@ import type { Suggestion } from '../lib/taskInfo';
  * The list sits 8 px from the field (the field keeps its focus ring while the list is open),
  * below it, or above when there is no room.
  *
+ * First visit (no tasks at all, Figma 9 · Empty state): the field is focused and filled, and «Add» shows
+ * even while it's empty (pressing it then just focuses the field).
+ *
  * Flow 14 (test 26.11: three clicks on «+», a typed name left in the field for minutes): while the field
  * has text, a Primary M «Add» button sits right of the field and stays when focus leaves; «+» adds too
  * (empty field: it focuses the field). After adding, the field keeps focus, empty, for the next task.
@@ -24,6 +27,7 @@ export function AddTask({
   getSuggestions,
   onAdd,
   onPick,
+  firstTask = false,
 }: {
   lang: Settings['language'];
   getSuggestions: (query: string) => Suggestion[];
@@ -31,6 +35,8 @@ export function AddTask({
   onAdd: (name: string) => void;
   /** Bring an existing task into this week */
   onPick: (taskId: string) => void;
+  /** No tasks at all yet: the field is the main step */
+  firstTask?: boolean;
 }) {
   const [value, setValue] = useState('');
   const [open, setOpen] = useState(true);
@@ -80,7 +86,7 @@ export function AddTask({
     <form
       ref={form}
       id="add-task-form"
-      className="add-task"
+      className={`add-task ${firstTask ? 'is-first' : ''}`}
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -131,12 +137,8 @@ export function AddTask({
         aria-label={t(lang, 'nameATask')}
         maxLength={80}
         autoComplete="off"
+        autoFocus={firstTask}
       />
-      {value.trim() && (
-        <span className="add-task-hint t-caption" aria-hidden>
-          Enter <IconCornerDownLeft size={12} />
-        </span>
-      )}
       {listOpen &&
         createPortal(
           <div
@@ -180,7 +182,7 @@ export function AddTask({
           document.body,
         )}
     </form>
-      {value.trim() && (
+      {(value.trim() || firstTask) && (
         <button
           type="submit"
           form="add-task-form"
