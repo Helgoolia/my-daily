@@ -202,8 +202,8 @@ export function Sidebar({ data, now, onCollapse, onHome, onAddToWeek, onUnhide, 
             </div>
           </>
         ) : (
-          // Figma: Week · Empty / Week · All hidden — no sort, no column labels, one line
-          <p className="sidebar-empty t-body-s">{t(lang, hidden.length ? 'allHidden' : 'emptyTasks')}</p>
+          // Figma: Week · All hidden — one line. No tasks at all (9 · Empty state): nothing, the grid explains
+          hidden.length > 0 && <p className="sidebar-empty t-body-s">{t(lang, 'allHidden')}</p>
         )}
 
         {/* Only the lists scroll; title, sort and column labels stay put (Figma: Sidebar / Tasks) */}
