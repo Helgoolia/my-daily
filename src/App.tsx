@@ -27,7 +27,7 @@ import { ForgottenTimer } from './components/ForgottenTimer';
 import { FORGOTTEN_AFTER_MIN, clock } from './lib/forgotten';
 import { allTimeTotal, minutesFor } from './lib/totals';
 import { download, exportCsv, exportFileName } from './lib/csv';
-import { addDays, formatMinutes, fromISODate, mondayOf, toISODate } from './lib/time';
+import { addDays, formatElapsed, formatMinutes, formatMinutesOrSeconds, fromISODate, mondayOf, toISODate } from './lib/time';
 import { useAppData, useMedia, useNow } from './lib/useAppData';
 import { NarrowStub } from './components/NarrowStub';
 
@@ -82,6 +82,12 @@ export default function App() {
 
   const showToast = (message: string, onUndo?: () => void) =>
     setToast({ id: ++toastId.current, message, undoLabel: onUndo ? t(lang, 'undo') : undefined, onUndo });
+  /** A session under a minute is saved, but the grid shows whole minutes (0:00) → say so with the exact time */
+  const tellShortSession = () => {
+    if (!data.timer) return;
+    const seconds = Math.floor((Date.now() - new Date(data.timer.startedAt).getTime()) / 1000);
+    if (seconds >= 1 && seconds < 60) showToast(tf(lang, 'toastShortSession', { time: formatElapsed(seconds) }));
+  };
   const showSticky = (message: string) => setToast({ id: ++toastId.current, message, sticky: true, closeLabel: t(lang, 'close') });
 
   /** Applies a change and offers Undo: restores the data from before it, keeping settings changed since. */
@@ -288,8 +294,8 @@ export default function App() {
               onAction: () => window.open(url, '_blank', 'noopener'),
             })
           }
-          onStart={(id) => update((d) => startTimer(d, id))}
-          onStop={() => update((d) => stopTimer(d))}
+          onStart={(id) => { if (data.timer && data.timer.taskId !== id) tellShortSession(); update((d) => startTimer(d, id)); }}
+          onStop={() => { tellShortSession(); update((d) => stopTimer(d)); }}
           onAddTask={(name) => {
             // Compute once from current data so the id is known right away (for focus).
             const result = addTaskToWeek(data, name, now, shownMonday);
@@ -323,7 +329,7 @@ export default function App() {
         const { kind, taskId, day } = confirm;
         const running = kind === 'remove' ? timerInWeek(data, taskId, day) : data.timer?.taskId === taskId;
         const base = kind === 'remove' ? weekMinutes(data, taskId, day) : allTimeTotal(data.entries, taskId);
-        const time = formatMinutes(base + (running ? runningMinutes : 0));
+        const time = formatMinutesOrSeconds(base + (running ? runningMinutes : 0));
         // A past week: "that week" + its dates instead of "this week"
         const past = kind === 'remove' && toISODate(mondayOf(day)) !== toISODate(thisMonday);
         const key = kind === 'remove' ? (past ? 'removeBodyPast' : running ? 'removeBodyRunning' : 'removeBody') : (running ? 'deleteBodyRunning' : 'deleteBody');

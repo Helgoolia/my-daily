@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatElapsed, formatMinutes, mondayOf, parseDuration, toISODate, weekOfMonth } from './time';
+import { formatElapsed, formatMinutes, formatMinutesOrSeconds, mondayOf, parseDuration, toISODate, weekOfMonth } from './time';
 
 describe('formatMinutes', () => {
   it('formats hours and minutes', () => {
@@ -58,5 +58,14 @@ describe('weekTitle', () => {
     const { weekTitle } = await import('./i18n');
     expect(weekTitle('uk', new Date(2026, 10, 30))).toBe('Грудень · тиждень 1');
     expect(weekTitle('en', new Date(2026, 10, 23))).toBe('November · Week 4');
+  });
+});
+
+describe('formatMinutesOrSeconds', () => {
+  it('shows seconds under a minute, whole minutes otherwise', () => {
+    expect(formatMinutesOrSeconds(12 / 60)).toBe('0:00:12');
+    expect(formatMinutesOrSeconds(0)).toBe('0:00');
+    expect(formatMinutesOrSeconds(1.5)).toBe('0:01');
+    expect(formatMinutesOrSeconds(135)).toBe('2:15');
   });
 });

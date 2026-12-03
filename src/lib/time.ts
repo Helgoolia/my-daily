@@ -7,6 +7,14 @@ export function formatMinutes(total: number): string {
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
 }
 
+/**
+ * Time that is about to be lost (dialogs): under a minute shows the seconds like the running timer
+ * ("0:00:12"), because "0:00" would read as nothing. The grid and totals keep whole minutes.
+ */
+export function formatMinutesOrSeconds(total: number): string {
+  return total > 0 && total < 1 ? formatElapsed(Math.round(total * 60)) : formatMinutes(total);
+}
+
 /** Elapsed seconds → "1:25:18" (running timer) */
 export function formatElapsed(seconds: number): string {
   const s = Math.max(0, Math.floor(seconds));
