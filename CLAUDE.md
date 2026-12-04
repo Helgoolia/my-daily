@@ -34,9 +34,9 @@ decisions; match the Figma screens and component descriptions, ask when they dis
   header stays, Share becomes icon-only) · <768 "Make the window wider" stub.
 
 ## Before showing the product
-- Go through `docs/final-product-checklist.md` before anything goes to people (recruiters, testers, users).
-  It is shared across all of Olha's products. When you hit a new general problem, add an item there
-  without asking and note its source in brackets, e.g. "(My Daily)".
+- Before anything goes to people (recruiters, testers, users), go through the **final-product-checklist**
+  skill. It is the single checklist shared across all of Olha's products; there is no copy in this repo.
+  When you hit a new general problem, propose an addition to that skill and note its source, e.g. "(My Daily)".
 
 ## Workflow
 - Work on a branch, open a PR; Olha reviews in the browser (Vercel preview) and merges.
