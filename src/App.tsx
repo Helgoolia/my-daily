@@ -82,11 +82,18 @@ export default function App() {
 
   const showToast = (message: string, onUndo?: () => void) =>
     setToast({ id: ++toastId.current, message, undoLabel: onUndo ? t(lang, 'undo') : undefined, onUndo });
-  /** A session under a minute is saved, but the grid shows whole minutes (0:00) → say so with the exact time */
+  /**
+   * Stop pressed and the task's day cell still reads 0:00 (under a minute in total, but not zero) →
+   * say the time was saved, with the cell's exact total. Not on switching tasks, and not when the cell
+   * already shows minutes: then the time is visible and a toast would only be noise.
+   */
   const tellShortSession = () => {
     if (!data.timer) return;
-    const seconds = Math.floor((Date.now() - new Date(data.timer.startedAt).getTime()) / 1000);
-    if (seconds >= 1 && seconds < 60) showToast(tf(lang, 'toastShortSession', { time: formatElapsed(seconds) }));
+    const started = new Date(data.timer.startedAt);
+    const sessionSeconds = (Date.now() - started.getTime()) / 1000;
+    if (sessionSeconds < 1) return; // not saved at all
+    const seconds = Math.floor(minutesFor(data.entries, data.timer.taskId, toISODate(started)) * 60 + sessionSeconds);
+    if (seconds < 60) showToast(tf(lang, 'toastShortSession', { time: formatElapsed(seconds) }));
   };
   const showSticky = (message: string) => setToast({ id: ++toastId.current, message, sticky: true, closeLabel: t(lang, 'close') });
 
@@ -294,7 +301,7 @@ export default function App() {
               onAction: () => window.open(url, '_blank', 'noopener'),
             })
           }
-          onStart={(id) => { if (data.timer && data.timer.taskId !== id) tellShortSession(); update((d) => startTimer(d, id)); }}
+          onStart={(id) => update((d) => startTimer(d, id))}
           onStop={() => { tellShortSession(); update((d) => stopTimer(d)); }}
           onAddTask={(name) => {
             // Compute once from current data so the id is known right away (for focus).
