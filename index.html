@@ -1,8 +1,23 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" translate="no">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- The app has its own UA/EN; browser translators mangle task names (Natasha's «графіки»). Chrome: meta; Edge/Firefox: translate="no". -->
+    <meta name="google" content="notranslate" />
+    <script>
+      // Set the real language before the browser decides whether to offer translation (it reads it on load,
+      // before React runs). Same rule as the app: saved setting, else browser language (uk/ru → uk), else en.
+      (function () {
+        var lang = '';
+        try { lang = (JSON.parse(localStorage.getItem('mydaily') || '{}').settings || {}).language || ''; } catch (e) {}
+        if (lang !== 'uk' && lang !== 'en') {
+          var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
+          lang = langs.some(function (l) { return /^(uk|ru)\b/i.test(l || ''); }) ? 'uk' : 'en';
+        }
+        document.documentElement.lang = lang;
+      })();
+    </script>
     <title>My Daily</title>
     <link id="favicon" rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
