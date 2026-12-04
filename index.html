@@ -5,12 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <!-- The app has its own UA/EN; browser translators mangle task names (Natasha's «графіки»). Chrome: meta; Edge/Firefox: translate="no". -->
     <meta name="google" content="notranslate" />
+    <meta name="color-scheme" content="dark light" />
+    <!-- Paint the page in the theme colour before the CSS bundle arrives (no grey/white flash on open).
+         Mirrors --bg-app (Gray/White · Gray/9 in tokens.css); tokens aren't loaded yet at this point. -->
+    <style>
+      html { color-scheme: light dark; background: light-dark(#FFFFFF, #101013); }
+      html[data-theme="light"] { color-scheme: light; }
+      html[data-theme="dark"] { color-scheme: dark; }
+    </style>
     <script>
-      // Set the real language before the browser decides whether to offer translation (it reads it on load,
+      // Set the real language and the saved theme before the browser decides whether to offer translation (it reads it on load,
       // before React runs). Same rule as the app: saved setting, else browser language (uk/ru → uk), else en.
       (function () {
-        var lang = '';
-        try { lang = (JSON.parse(localStorage.getItem('mydaily') || '{}').settings || {}).language || ''; } catch (e) {}
+        var lang = '', theme = '';
+        try {
+          var settings = JSON.parse(localStorage.getItem('mydaily') || '{}').settings || {};
+          lang = settings.language || '';
+          theme = settings.theme || '';
+        } catch (e) {}
+        if (theme === 'light' || theme === 'dark') document.documentElement.setAttribute('data-theme', theme);
         if (lang !== 'uk' && lang !== 'en') {
           var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];
           lang = langs.some(function (l) { return /^(uk|ru)\b/i.test(l || ''); }) ? 'uk' : 'en';
