@@ -33,5 +33,10 @@ decisions; match the Figma screens and component descriptions, ask when they dis
   (task 200, today 140, total 88, days ≥ 64) · 768–899 grid scrolls sideways (Task sticks left, Total right,
   header stays, Share becomes icon-only) · <768 "Make the window wider" stub.
 
+## Before showing the product
+- Before anything goes to people (recruiters, testers, users), go through the **final-product-checklist**
+  skill. It is the single checklist shared across all of Olha's products; there is no copy in this repo.
+  When you hit a new general problem, propose an addition to that skill and note its source, e.g. "(My Daily)".
+
 ## Workflow
 - Work on a branch, open a PR; Olha reviews in the browser (Vercel preview) and merges.
