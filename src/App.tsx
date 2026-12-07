@@ -199,21 +199,16 @@ export default function App() {
   const collapsed = narrow ? !overlayOpen : data.settings.sidebarCollapsed === true;
   const sidebarWrap = useRef<HTMLDivElement>(null);
   useEffect(() => { if (!narrow) setOverlayOpen(false); }, [narrow]);
-  // The floating sidebar closes on a click outside it and on Esc (not while a dialog or menu has it)
+  // The floating sidebar closes on a click on its scrim and on Esc (not while a dialog or menu has it).
+  // The scrim takes that click, so nothing under it (a ▶ in the grid, a cell) reacts to the click that closes.
   useEffect(() => {
     if (!narrow || !overlayOpen) return;
-    const outside = (e: MouseEvent) => {
-      const target = e.target as Node;
-      if (sidebarWrap.current?.contains(target) || (target as Element).closest?.('.menu, [role=dialog], [role=alertdialog], .toast')) return;
-      setOverlayOpen(false);
-    };
     const esc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || document.querySelector('[role=dialog], [role=alertdialog], .menu')) return;
       setOverlayOpen(false);
     };
-    document.addEventListener('mousedown', outside);
     document.addEventListener('keydown', esc);
-    return () => { document.removeEventListener('mousedown', outside); document.removeEventListener('keydown', esc); };
+    return () => document.removeEventListener('keydown', esc);
   }, [narrow, overlayOpen]);
   // Storage refused a save: say it once, sticky (the app did it, not the person)
   useEffect(() => {
@@ -253,6 +248,7 @@ export default function App() {
   return (
     <div className="layout">
       {/* Kept mounted so collapse/expand can animate; inert removes it from tab order while hidden */}
+      {narrow && overlayOpen && <div className="sidebar-scrim" aria-hidden="true" onClick={() => setOverlayOpen(false)} />}
       <div ref={sidebarWrap} className={`sidebar-wrap ${collapsed ? 'is-collapsed' : ''} ${narrow ? 'is-overlay' : ''}`} inert={collapsed}>
         <Sidebar
           data={data}

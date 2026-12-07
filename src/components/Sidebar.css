@@ -8,9 +8,13 @@
 }
 .sidebar-wrap.is-collapsed { width: 0; }
 /* < 1280: the opened sidebar floats over the grid (no scrim, Popover shadow) instead of squeezing it.
-   Layers: grid sticky 2–3 · floating sidebar 30 · menus 40 · share popover 45 · tooltip 50 · dialog 60 ·
+   Layers: grid sticky 2–3 · scrim 29 · floating sidebar 30 · menus 40 · share popover 45 · tooltip 50 · dialog 60 ·
    toast/picker 70. The sidebar's menus and tooltips are portaled to <body>, so the sidebar must sit
    below them, otherwise they open behind it. */
+/* Under the floating sidebar: bg/scrim over the grid (Figma Week · 1000 · opened); a click on it only closes */
+.sidebar-scrim { position: fixed; inset: 0; z-index: 29; background: var(--bg-scrim); animation: scrim-in 160ms ease; }
+@keyframes scrim-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sidebar-scrim { animation: none; } }
 .sidebar-wrap.is-overlay { position: fixed; left: 0; z-index: 30; width: 280px; background: var(--bg-sidebar, var(--bg-app)); box-shadow: var(--shadow-popover); }
 .sidebar-wrap.is-overlay.is-collapsed { width: 0; box-shadow: none; }
 .sidebar-wrap .sidebar { transition: opacity 160ms ease, transform 240ms cubic-bezier(0.2, 0, 0, 1); }
