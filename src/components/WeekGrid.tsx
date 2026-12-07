@@ -55,7 +55,10 @@ export function WeekGrid({ data, monday, now, onStart, onStop, onAddTask, onPick
   const weekEl = useRef<HTMLElement>(null);
   const weekW = useWidth(weekEl);
   const cols = scrolls ? 'scroll' : weekW === 0 || weekW >= 952 ? 'wide' : weekW >= 860 ? 'mid' : 'compact';
-  const compact = scrolls || cols === 'compact';
+  // Share keeps its label only with wide columns (week area ≥ 952: ≥ 1264 with the sidebar open,
+  // ≥ 984 without it): then the header has ~100 px to spare for the longest titles (Листопад ·
+  // тиждень 4 + This week). Anything tighter gets icon-only Share, so the title never jumps.
+  const compact = cols !== 'wide';
   const [editing, setEditing] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   // Another week on screen: drop a rename in progress (not a remount — that replayed the header's
