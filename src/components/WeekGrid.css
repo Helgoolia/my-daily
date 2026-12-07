@@ -12,6 +12,8 @@
 .week[data-cols='mid'], .week[data-cols='scroll'] { --task-w: 200px; --total-w: 88px; }
 .week[data-cols='compact'] { --task-w: 160px; --total-w: 72px; --today-w: 136px; --day-min: 52px; padding: var(--space-16); }
 .week[data-cols='compact'] .week-header, .week[data-cols='compact'] .week-header-right { gap: var(--space-16); }
+.week[data-cols='compact'] .week-title { gap: var(--space-8); }
+.week[data-cols='compact'] .week-title-text { margin-right: 0; }
 
 /* Day header stays on top while the rows scroll (any width where the page scrolls) */
 /* top = minus the scroller's padding (.app 16), so no rows show above it */

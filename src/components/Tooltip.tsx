@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { MASK } from '../lib/clarity';
 import './Tooltip.css';
 
-type Placement = 'right-of-row' | 'right' | 'below' | 'below-start' | 'above';
+type Placement = 'right-of-row' | 'right' | 'below' | 'below-start' | 'below-end' | 'above';
 
 /**
  * Tooltip — Figma: Components / Tooltip. Inverse colours, hugs the text (max 360), 8 px from the
@@ -42,6 +42,11 @@ export function Tooltip({
     const r = el.getBoundingClientRect();
     if (placement === 'right') {
       setPos({ left: r.right + 8, top: r.top + r.height / 2, transform: 'translateY(-50%)' });
+      return;
+    }
+    if (placement === 'below-end') {
+      // Right edges aligned with the trigger (a button at the right edge of the window)
+      setPos({ left: Math.min(r.right, window.innerWidth - 8), top: r.bottom + 8, transform: 'translateX(-100%)' });
       return;
     }
     if (placement === 'below-start') {
