@@ -191,9 +191,10 @@ export default function App() {
     window.addEventListener('focus', check);
     return () => { document.removeEventListener('visibilitychange', leave); window.removeEventListener('focus', check); };
   }, [data.timer]);
-  // Widths (Figma 5 · Narrow windows): below 1280 the sidebar collapses by itself and opens over the grid;
-  // the saved preference (sidebarCollapsed) is only for wide windows. Below 768: a stub.
-  const narrow = useMedia('(max-width: 1279px)');
+  // Widths (Figma 5 · Narrow windows): below 1024 the sidebar collapses by itself and opens over the grid;
+  // the saved preference (sidebarCollapsed) is only for wider windows (1024–1279 uses compact columns
+  // so the docked sidebar fits, see WeekGrid.css). Below 768: a stub.
+  const narrow = useMedia('(max-width: 1023px)');
   const tooNarrow = useMedia('(max-width: 767px)');
   const [overlayOpen, setOverlayOpen] = useState(false);
   const collapsed = narrow ? !overlayOpen : data.settings.sidebarCollapsed === true;
