@@ -55,7 +55,10 @@ export function WeekGrid({ data, monday, now, onStart, onStop, onAddTask, onPick
   const weekEl = useRef<HTMLElement>(null);
   const weekW = useWidth(weekEl);
   const cols = scrolls ? 'scroll' : weekW === 0 || weekW >= 952 ? 'wide' : weekW >= 860 ? 'mid' : 'compact';
-  const compact = scrolls || cols === 'compact';
+  // Share is icon-only below 1280 (tooltip «Поділитися»): its label is what pushed long titles
+  // (Листопад · тиждень 4 + This week) onto a second line, and the header jumped between sizes
+  const belowWide = useMedia('(max-width: 1279px)');
+  const compact = scrolls || belowWide || cols === 'compact';
   const [editing, setEditing] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   // Another week on screen: drop a rename in progress (not a remount — that replayed the header's
