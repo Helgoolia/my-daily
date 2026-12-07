@@ -10,9 +10,10 @@
    the columns that fit. Compact (from 1024 with the sidebar docked): task names wrap to 2 lines, today
    still fits h:mm:ss up to 99 h next to play/stop, Share turns icon-only. */
 .week[data-cols='mid'], .week[data-cols='scroll'] { --task-w: 200px; --total-w: 88px; }
-.week[data-cols='compact'] { --task-w: 160px; --total-w: 72px; --today-w: 136px; --day-min: 52px; padding: var(--space-16); }
+/* Compact sides: app 16 + week 8 (wide: 16 + 24), so the header keeps Figma's 12 between title and ‹ ›
+   and still has room for the longest titles (Листопад · тиждень 4 + This week) at 1024 */
+.week[data-cols='compact'] { --task-w: 160px; --total-w: 72px; --today-w: 136px; --day-min: 52px; padding: var(--space-24) var(--space-8); }
 .week[data-cols='compact'] .week-header, .week[data-cols='compact'] .week-header-right { gap: var(--space-16); }
-.week[data-cols='compact'] .week-title { gap: var(--space-8); }
 .week[data-cols='compact'] .week-title-text { margin-right: 0; }
 
 /* Day header stays on top while the rows scroll (any width where the page scrolls) */

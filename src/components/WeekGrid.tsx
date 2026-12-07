@@ -1,5 +1,5 @@
 import { IconArrowBarRight, IconCalendarMinus, IconChevronLeft, IconChevronRight, IconPencil } from '@tabler/icons-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { AppData } from '../data/types';
 import { weekTitle, t, weekRange, weekdayShort } from '../lib/i18n';
 import { addDays, formatMinutes, toISODate, weekDays } from '../lib/time';
@@ -50,7 +50,7 @@ type Props = {
 export function WeekGrid({ data, monday, now, onStart, onStop, onAddTask, onPickTask, onExpandSidebar, onRename, nameError, onRemoveFromWeek, onSetTime, isCurrent, onPrevWeek, onNextWeek, onThisWeek, onShareDownloaded, onShareLinkCopied }: Props) {
   const scrolls = useMedia('(max-width: 899px)');
   // Columns follow the width the week actually has (sidebar docked or not), not the window:
-  // wide 280/140/64/100 needs 952, mid 200/140/64/88 needs 860, else compact 160/136/52/72 (needs 712).
+  // wide 280/140/64/100 needs 952, mid 200/140/64/88 needs 860, else compact 160/136/52/72 (needs 692).
   // Below 900 the grid scrolls sideways instead (see WeekGrid.css).
   const weekEl = useRef<HTMLElement>(null);
   const weekW = useWidth(weekEl);
@@ -113,9 +113,28 @@ export function WeekGrid({ data, monday, now, onStart, onStop, onAddTask, onPick
   const allDayMinutes = (date: string) =>
     data.entries.reduce((s, e) => (e.date === date ? s + e.minutes : s), 0) + (timer && runningDate === date ? runningSeconds / 60 : 0);
 
+  // Safety net for the header: if the title (Heading/L, one line) still doesn't fit next to the nav,
+  // total and Share (long month + This week, fonts render a bit wider on Windows), use Heading/M
+  // instead of wrapping. Measured at Heading/L every time, so it can't flip back and forth.
+  const headerEl = useRef<HTMLElement>(null);
+  const [tightTitle, setTightTitle] = useState(false);
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => { document.fonts?.ready.then(() => setFontsReady(true)); }, []);
+  useLayoutEffect(() => {
+    const hd = headerEl.current;
+    const h1 = hd?.querySelector('h1');
+    if (!hd || !h1) return;
+    const cls = h1.className;
+    h1.className = 't-heading-l';
+    h1.style.whiteSpace = 'nowrap';
+    const over = hd.scrollWidth > hd.clientWidth + 1;
+    h1.style.whiteSpace = '';
+    h1.className = cls;
+    setTightTitle(over);
+  }, [weekW, lang, monday, isCurrent, compact, weekTotal, fontsReady]);
   return (
     <section className="week" data-cols={cols} ref={weekEl} aria-label={weekTitle(lang, monday)}>
-      <header className="week-header">
+      <header className="week-header" ref={headerEl}>
         <div className="week-title">
           {onExpandSidebar && (
             <Tooltip label={t(lang, 'expand')} placement="below-start">
@@ -125,7 +144,7 @@ export function WeekGrid({ data, monday, now, onStart, onStop, onAddTask, onPick
             </Tooltip>
           )}
           <div className="week-title-text">
-          <h1 className="t-heading-l">
+          <h1 className={tightTitle ? 't-heading-m' : 't-heading-l'}>
             {weekTitle(lang, monday)}
           </h1>
           <p className="t-body-s week-range">{weekRange(lang, monday, addDays(monday, 6))}</p>
