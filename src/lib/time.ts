@@ -51,13 +51,19 @@ export function parseDuration(input: string): ParsedDuration {
 
 /**
  * Typed into a week cell (Figma Input Type=Time): "2:30", "230" → 2:30, "2" → 2:00, "2h30", "2h",
- * "90m", "45" → 0:45 (two digits above 24 are minutes), "1.5" / "1,5" → 1:30. Empty means 0:00 (clears the cell). Returns null when it can't be read.
+ * "90m", "45" → 0:45 (two digits above 24 are minutes).
+ * A comma or dot means hours and minutes, like Olha's Figma grid: "5,2" / "5.2" / "5:2" → 5:20,
+ * "5,05" → 5:05 (not decimal hours — testers typed 5,2 meaning 5:20 and got 5:12).
+ * Empty means 0:00 (clears the cell). Returns null when it can't be read.
  */
 export function parseCellTime(input: string): number | null {
   const v = input.trim().toLowerCase().replace(/\s+/g, '');
   if (v === '') return 0;
-  let m = v.match(/^(\d{1,2}):([0-5]\d)$/);
+  let m = v.match(/^(\d{1,2})[:.,]([0-5]\d)$/);
   if (m) return Number(m[1]) * 60 + Number(m[2]);
+  // One digit after the separator is tens of minutes: 5:2 = 5:20 (as typed, before the second digit)
+  m = v.match(/^(\d{1,2})[:.,]([0-5])$/);
+  if (m) return Number(m[1]) * 60 + Number(m[2]) * 10;
   m = v.match(/^(\d{1,2})[hг](?:([0-5]?\d)(?:m|хв)?)?$/);
   if (m) return Number(m[1]) * 60 + Number(m[2] ?? 0);
   m = v.match(/^(\d{1,4})(?:m|хв)$/);
@@ -67,12 +73,15 @@ export function parseCellTime(input: string): number | null {
   if (m) return Number(m[1]) <= 24 ? Number(m[1]) * 60 : Number(m[1]);
   m = v.match(/^(\d{3,4})$/);
   if (m) { const mm = Number(v.slice(-2)); return mm <= 59 ? Number(v.slice(0, -2)) * 60 + mm : null; }
-  const d = parseDuration(v);
-  return d.ok ? d.minutes : null;
+  return null;
 }
 
-/** While typing: "230" → "2:30", "1234" → "12:34" (digits only; a typed colon is left alone). */
-export function autoColon(v: string): string {
+/**
+ * While typing: "230" → "2:30", "1234" → "12:34" (digits only); a comma or dot after the hours
+ * turns into a colon right away ("5," → "5:"), so people see how the time is read.
+ */
+export function autoColon(input: string): string {
+  const v = input.replace(/^(\d{1,2})[.,]/, '$1:');
   // Keep typing after the colon appeared: "2:357" → "23:57"
   const shifted = v.match(/^(\d{1,2}):(\d{3})$/);
   const digits = shifted ? shifted[1] + shifted[2] : v;

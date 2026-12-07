@@ -46,10 +46,14 @@ button { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-col
 /* Scrollbar — Figma: Components / Scrollbar. Native scrolling, styled: 4 px, token colours, no arrow
    buttons. Chrome/Safari/Edge use ::-webkit-scrollbar (it only applies while scrollbar-width/color stay
    auto); Firefox gets its thin native one. */
+/* Thumb colour: Figma draws the scrollbar only in dark (border/strong = Gray/5, 2.5:1 on the app
+   background). In light the same token is Gray/3 (3.4:1), which reads heavier than in dark, so light
+   uses Gray/2 (2.45:1) for the same visual weight. */
+:root { --scrollbar-thumb: light-dark(var(--gray-2), var(--gray-5)); }
 ::-webkit-scrollbar { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent; }
-::-webkit-scrollbar-thumb { min-height: 24px; border-radius: 2px; background: var(--border-strong); }
+::-webkit-scrollbar-thumb { min-height: 24px; border-radius: 2px; background: var(--scrollbar-thumb); }
 ::-webkit-scrollbar-button { display: none; }
 @supports not selector(::-webkit-scrollbar) {
-  * { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+  * { scrollbar-width: thin; scrollbar-color: var(--scrollbar-thumb) transparent; }
 }
