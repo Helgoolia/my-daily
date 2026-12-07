@@ -157,11 +157,11 @@ export function WeekGrid({ data, monday, now, onStart, onStop, onAddTask, onPick
 
       {/* 768–899: only the grid scrolls sideways (Task sticks left, Total right); the header stays */}
       <div className="grid-scroll" ref={scroller}>
-      {/* Today's column is 140 px (room for time + play/stop); other days share the rest */}
+      {/* Today's column is fixed (--today-w: room for time + play/stop); other days share the rest */}
       <div
         className="grid"
         role="table"
-        style={{ '--cols': `var(--task-w) ${dates.map((d) => (d === todayISO ? '140px' : 'minmax(64px, 1fr)')).join(' ')} var(--total-w)` } as React.CSSProperties}
+        style={{ '--cols': `var(--task-w) ${dates.map((d) => (d === todayISO ? 'var(--today-w)' : 'minmax(var(--day-min), 1fr)')).join(' ')} var(--total-w)` } as React.CSSProperties}
       >
         <div className="row row-head" role="row">
           <div className="cell cell-task cell-head-label t-caption" role="columnheader">{t(lang, 'task')}</div>

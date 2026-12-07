@@ -2,7 +2,14 @@
   /* Column widths (Figma 5 · Narrow windows): 280/100, compressed below 1024 to 200/88 */
   --task-w: 280px;
   --total-w: 100px;
+  --today-w: 140px;
+  --day-min: 64px;
   padding: var(--space-24);
+}
+/* 1024–1279 with the sidebar docked (280): the week has 744–999 px. Compact columns so it fits from
+   1024 without sideways scrolling: task names wrap to 2 lines, today keeps time + play/stop. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .week { --task-w: 160px; --total-w: 72px; --today-w: 120px; --day-min: 52px; padding: var(--space-16); }
 }
 @media (max-width: 1023px) { .week { --task-w: 200px; --total-w: 88px; } }
 
