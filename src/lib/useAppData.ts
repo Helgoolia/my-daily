@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type RefObject } from 'react';
 import { demoData } from '../data/demo';
 import { KEY, load, save } from '../data/storage';
 import type { AppData } from '../data/types';
@@ -61,6 +61,20 @@ export function useMedia(query: string) {
     return () => m.removeEventListener('change', on);
   }, [query]);
   return match;
+}
+
+/** Live border-box width of an element (ResizeObserver); 0 until it is laid out. Border box, so a
+ *  padding that depends on the width can't make the measurement flip back and forth. */
+export function useWidth(ref: RefObject<HTMLElement | null>) {
+  const [w, setW] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([e]) => setW(Math.round(e.borderBoxSize?.[0]?.inlineSize ?? (e.target as HTMLElement).offsetWidth)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref]);
+  return w;
 }
 
 /** Current time, re-rendered every `ms` (1 s while a timer runs, 1 min otherwise). */

@@ -7,7 +7,7 @@
   transition: width 240ms cubic-bezier(0.2, 0, 0, 1);
 }
 .sidebar-wrap.is-collapsed { width: 0; }
-/* < 1280: the opened sidebar floats over the grid (no scrim, Popover shadow) instead of squeezing it.
+/* < 1024: the opened sidebar floats over the grid (no scrim, Popover shadow) instead of squeezing it.
    Layers: grid sticky 2–3 · floating sidebar 30 · menus 40 · share popover 45 · tooltip 50 · dialog 60 ·
    toast/picker 70. The sidebar's menus and tooltips are portaled to <body>, so the sidebar must sit
    below them, otherwise they open behind it. */
