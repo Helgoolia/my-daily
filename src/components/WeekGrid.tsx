@@ -11,7 +11,7 @@ import { MoreMenu } from './MoreMenu';
 import { RenameInput } from './RenameInput';
 import { TimeCell } from './TimeCell';
 import { SharePopover } from './SharePopover';
-import { useMedia } from '../lib/useAppData';
+import { useMedia, useWidth } from '../lib/useAppData';
 import { Tooltip } from './Tooltip';
 import { MASK } from '../lib/clarity';
 import './WeekGrid.css';
@@ -48,7 +48,14 @@ type Props = {
  * Columns: Task 280 · days (fill) · Today 140 · Total 100. Row height 72.
  */
 export function WeekGrid({ data, monday, now, onStart, onStop, onAddTask, onPickTask, onExpandSidebar, onRename, nameError, onRemoveFromWeek, onSetTime, isCurrent, onPrevWeek, onNextWeek, onThisWeek, onShareDownloaded, onShareLinkCopied }: Props) {
-  const compact = useMedia('(max-width: 899px)');
+  const scrolls = useMedia('(max-width: 899px)');
+  // Columns follow the width the week actually has (sidebar docked or not), not the window:
+  // wide 280/140/64/100 needs 952, mid 200/140/64/88 needs 860, else compact 160/136/52/72 (needs 712).
+  // Below 900 the grid scrolls sideways instead (see WeekGrid.css).
+  const weekEl = useRef<HTMLElement>(null);
+  const weekW = useWidth(weekEl);
+  const cols = scrolls ? 'scroll' : weekW === 0 || weekW >= 952 ? 'wide' : weekW >= 860 ? 'mid' : 'compact';
+  const compact = scrolls || cols === 'compact';
   const [editing, setEditing] = useState<string | null>(null);
   const [menuFor, setMenuFor] = useState<string | null>(null);
   // Another week on screen: drop a rename in progress (not a remount — that replayed the header's
@@ -107,7 +114,7 @@ export function WeekGrid({ data, monday, now, onStart, onStop, onAddTask, onPick
     data.entries.reduce((s, e) => (e.date === date ? s + e.minutes : s), 0) + (timer && runningDate === date ? runningSeconds / 60 : 0);
 
   return (
-    <section className="week" aria-label={weekTitle(lang, monday)}>
+    <section className="week" data-cols={cols} ref={weekEl} aria-label={weekTitle(lang, monday)}>
       <header className="week-header">
         <div className="week-title">
           {onExpandSidebar && (
