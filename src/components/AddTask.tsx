@@ -86,7 +86,7 @@ export function AddTask({
     <form
       ref={form}
       id="add-task-form"
-      className={`add-task ${firstTask ? 'is-first' : ''}`}
+      className="add-task"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
