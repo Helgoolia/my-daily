@@ -80,7 +80,8 @@
 /* :has(:focus-visible), not :focus-within — a mouse click on a cell must not leave the row looking hovered */
 .row:hover .row-more, .row:has(:focus-visible) .row-more, .cell-task.is-menu-open .row-more { visibility: visible; }
 
-/* Rename (Input Text S): 32 high, bg/control, radius 10, focus ring; error = red border */
+/* Rename (Figma Input Text · Outline): 32 high, no fill, 1 px border/default, radius 10, focus ring; error = red border.
+   Inline fields in the grid and sidebar are Outline; Filled stays for fields in dialogs and popovers. */
 .rename-input {
   flex: 1;
   min-width: 0;
@@ -89,7 +90,7 @@
   padding: 0 var(--space-8);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-10);
-  background: var(--bg-control);
+  background: none;
   color: var(--text-primary);
   line-height: 20px;
 }
@@ -158,10 +159,9 @@
   border-radius: var(--radius-10);
 }
 .add-task:hover { background: var(--state-hover); }
-/* Text left in the field after clicking away: it looks like a filled input (Figma Input · Filled),
-   so it doesn't read as a task row. Hover = base fill + state layer. */
-.add-task:not(:focus-within):has(.add-task-input:not(:placeholder-shown)) { background: var(--bg-control); }
-.add-task:not(:focus-within):has(.add-task-input:not(:placeholder-shown)):hover { background: linear-gradient(var(--state-hover), var(--state-hover)), var(--bg-control); }
+/* Text left in the field after clicking away: it looks like an input (Figma Input · Outline), so it doesn't
+   read as a task row. Border as an inset shadow, so the field doesn't change size. Hover = state layer + border. */
+.add-task:not(:focus-within):has(.add-task-input:not(:placeholder-shown)) { box-shadow: inset 0 0 0 1px var(--border-default); }
 .add-task:focus-within { outline: 2px solid var(--border-focus); outline-offset: 2px; background: none; }
 .add-task-icon {
   display: inline-flex;
@@ -185,8 +185,6 @@
   line-height: 20px; /* inputs ignore the inherited line-height; without this the text sits high */
 }
 .add-task-input::placeholder { color: var(--text-secondary); }
-/* First visit: the field is the main step — filled, like Figma Input · Filled */
-.add-task.is-first { background: var(--bg-control); }
 .cell-total { justify-content: flex-end; }
 
 .is-today { background: var(--bg-today); }
@@ -240,14 +238,14 @@
 .cell-ban { color: var(--text-subtle); visibility: hidden; }
 .cell-hit.is-blocked:hover .cell-ban, .cell-hit.is-blocked:focus-visible .cell-ban { visibility: visible; }
 
-/* Input Time S (Figma): 28 high, radius 8, bg/control, centred digits; error = red border only */
+/* Input Time S · Outline (Figma): 28 high, radius 8, no fill, 1 px border, centred digits; error = red border only */
 .time-input {
   width: min(84px, 100%);
   height: 28px;
   padding: 0 var(--space-8);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-8);
-  background: var(--bg-control);
+  background: none;
   color: var(--text-primary);
   text-align: center;
   line-height: 20px;
