@@ -159,9 +159,8 @@
   border-radius: var(--radius-10);
 }
 .add-task:hover { background: var(--state-hover); }
-/* Text left in the field after clicking away: it looks like an input (Figma Input · Outline), so it doesn't
-   read as a task row. Border as an inset shadow, so the field doesn't change size. Hover = state layer + border. */
-.add-task:not(:focus-within):has(.add-task-input:not(:placeholder-shown)) { box-shadow: inset 0 0 0 1px var(--border-default); }
+/* Text left in the field after clicking away: stays Ghost (Figma «Text left · field not focused»).
+   The Add button that stays next to it already says the task isn't created yet. */
 .add-task:focus-within { outline: 2px solid var(--border-focus); outline-offset: 2px; background: none; }
 .add-task-icon {
   display: inline-flex;
