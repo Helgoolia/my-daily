@@ -81,7 +81,9 @@
 .task-item:hover .row-more, .task-item:has(:focus-visible) .row-more, .task-item.is-active .row-more { display: inline-flex; }
 /* Editing: the state moves to the input, so the row loses its hover fill (Figma) */
 .task-item.is-editing, .task-item.is-editing:hover { background: transparent; }
-.task-item .rename-input.is-small { height: 28px; margin-left: calc(-1 * var(--space-4)); border-radius: var(--radius-8); }
+/* Editing: the row drops its side padding so the name's text stays in place and only the border steps out (Figma) */
+.task-item.is-editing { padding-left: 0; padding-right: 0; }
+.task-item .rename-input.is-small { height: 28px; margin-left: 0; padding: 0 calc(var(--space-8) - 1px); border-radius: var(--radius-8); }
 /* Flash after Restore / Undo: state/hover fades in 300 ms, holds ~1 s, fades out 300 ms */
 .task-item.is-new { animation: item-flash 1600ms ease; }
 @keyframes item-flash { 0% { background: transparent; } 19%, 81% { background: var(--state-hover); } 100% { background: transparent; } }
