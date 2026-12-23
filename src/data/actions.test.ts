@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { addTaskToWeek, deleteTask, hideTask, removeFromWeek, renameTask, startTimer, stopTimer, startWeek, timerInWeek, weekRows } from './actions';
+import { addTaskToWeek, deleteTask, hideTask, removeFromWeek, renameTask, setDayMinutes, startTimer, stopTimer, startWeek, timerInWeek, weekRows } from './actions';
+import { exportCsv } from '../lib/csv';
+import { formatMinutes } from '../lib/time';
+import { minutesFor } from '../lib/totals';
 import { emptyData } from './types';
 
 const at = (h: number, m = 0) => new Date(2026, 10, 20, h, m);
@@ -102,15 +105,66 @@ describe('task actions', () => {
 });
 
 describe('setDayMinutes (edit a cell)', () => {
-  it('replaces that day with one manual entry, 0 clears it', async () => {
-    const { setDayMinutes } = await import('./actions');
-    let { data, taskId } = addTaskToWeek(emptyData(), 'A', at(9));
-    data = stopTimer(startTimer(data, taskId!, at(9)), at(10));
-    data = stopTimer(startTimer(data, taskId!, at(11)), at(11, 30));
-    data = setDayMinutes(data, taskId!, '2026-11-20', 105);
-    expect(data.entries).toMatchObject([{ taskId, date: '2026-11-20', minutes: 105, source: 'manual' }]);
-    data = setDayMinutes(data, taskId!, '2026-11-20', 0);
-    expect(data.entries).toEqual([]);
+  const DAY = '2026-11-20';
+  const total = (d: ReturnType<typeof emptyData>, id: string) => minutesFor(d.entries, id, DAY);
+  /** 9:00–10:00 and 11:00–11:30 */
+  const tracked = () => {
+    const added = addTaskToWeek(emptyData(), 'A', at(9));
+    const id = added.taskId!;
+    let data = stopTimer(startTimer(added.data, id, at(9)), at(10));
+    data = stopTimer(startTimer(data, id, at(11)), at(11, 30));
+    return { data, id };
+  };
+
+  it('more than the sessions: they stay, the difference is one manual entry', () => {
+    const { data, id } = tracked();
+    const next = setDayMinutes(data, id, DAY, 105);
+    expect(next.entries).toMatchObject([...data.entries, { taskId: id, date: DAY, minutes: 15, source: 'manual' }]);
+    expect(total(next, id)).toBe(105);
+  });
+
+  it('less than the sessions: a negative difference, sessions untouched', () => {
+    const { data, id } = tracked();
+    const next = setDayMinutes(data, id, DAY, 60);
+    expect(next.entries).toMatchObject([...data.entries, { minutes: -30, source: 'manual' }]);
+    expect(total(next, id)).toBe(60);
+    expect(exportCsv(next, at(12))).toContain('2026-11-20,A,1:00');
+  });
+
+  it('editing again replaces the difference; typing the sessions time back removes it', () => {
+    const { data, id } = tracked();
+    let next = setDayMinutes(setDayMinutes(data, id, DAY, 105), id, DAY, 60);
+    expect(next.entries).toHaveLength(3);
+    expect(total(next, id)).toBe(60);
+    next = setDayMinutes(next, id, DAY, 90);
+    expect(next.entries).toEqual(data.entries);
+  });
+
+  it('0 clears the cell, sessions too, and leaves other days and tasks alone', () => {
+    const { data, id } = tracked();
+    const other = { id: 'x', taskId: id, date: '2026-11-19', minutes: 20, source: 'manual' as const };
+    const next = setDayMinutes({ ...data, entries: [...data.entries, other] }, id, DAY, 0);
+    expect(next.entries).toEqual([other]);
+  });
+
+  it('typing the time already shown changes nothing (seconds stay)', () => {
+    const added = addTaskToWeek(emptyData(), 'A', at(9));
+    const data = stopTimer(startTimer(added.data, added.taskId!, at(9)), new Date(2026, 10, 20, 9, 30, 25));
+    expect(setDayMinutes(data, added.taskId!, DAY, 30)).toBe(data);
+  });
+
+  it('the cell shows exactly the typed time when sessions have seconds', () => {
+    const added = addTaskToWeek(emptyData(), 'A', at(9));
+    let data = added.data;
+    for (let i = 0; i < 7; i++) data = stopTimer(startTimer(data, added.taskId!, at(9, i * 5)), new Date(2026, 10, 20, 9, i * 5 + 1, 13 + i));
+    for (const m of [1, 45, 59, 60, 105]) expect(formatMinutes(total(setDayMinutes(data, added.taskId!, DAY, m), added.taskId!))).toBe(formatMinutes(m));
+  });
+
+  it('time without clock times (typed, imported, old timer entries) is replaced, as before', () => {
+    const added = addTaskToWeek(emptyData(), 'A', at(9));
+    const id = added.taskId!;
+    const entries = (['manual', 'import', 'timer'] as const).map((source, i) => ({ id: String(i), taskId: id, date: DAY, minutes: 10, source }));
+    expect(setDayMinutes({ ...added.data, entries }, id, DAY, 45).entries).toMatchObject([{ minutes: 45, source: 'manual' }]);
   });
 });
 
