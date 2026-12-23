@@ -54,7 +54,7 @@ type ImportBatch = { id: string; at: string; entryIds: string[]; createdTaskIds:
 ## Rules the code follows
 
 - **Totals are never stored.** Day, week, task and all-time totals are always calculated from `entries` — so they can't drift (85 of 200 hand-written weeks were off by 10+ min).
-- **A cell = the sum of entries** for that task and day. Editing a cell to 1:45 replaces that day's entries with one `manual` entry of 105 min.
+- **A cell = the sum of entries** for that task and day. Editing a cell to 1:45 keeps the timer sessions that have clock times and puts the difference into one `manual` entry (negative when the typed time is less than the sessions). Clearing the cell (0:00) deletes everything, sessions too.
 - **Short sessions are never lost.** A 25-second session is stored as 0.4167 min; displays floor like a clock.
 - **The timer is a start time, not a counter.** If the tab sleeps or the laptop closes, the time is still right. Stopping it adds one `timer` entry for today.
 - **Past midnight:** v1 adds the whole session to the start day; Stop at… shows the date (split screen is v2).

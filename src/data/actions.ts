@@ -1,4 +1,4 @@
-import { addDays, mondayOf, toISODate } from '../lib/time';
+import { addDays, formatMinutes, mondayOf, toISODate } from '../lib/time';
 import type { AppData, Entry, Task } from './types';
 
 /** Pure functions: take data, return new data. The UI saves whatever comes back. */
@@ -171,11 +171,20 @@ export function renameTask(data: AppData, taskId: string, rawName: string): Rena
 }
 
 /**
- * Edit a cell: that day's entries for the task are replaced with one manual entry
- * (or none for 0:00). Future days take no entries — the UI never calls this for them.
+ * Edit a cell. Timer sessions with clock times stay (v2 shows them); everything else that day becomes one
+ * manual entry holding the difference, so the cell equals the typed time. The difference can be negative
+ * ("typed less than the sessions"). 0:00 clears the day, sessions too. Typing the time already shown
+ * changes nothing (seconds stay). Future days take no entries — the UI never calls this for them.
  */
 export function setDayMinutes(data: AppData, taskId: string, date: string, minutes: number): AppData {
-  const rest = data.entries.filter((e) => !(e.taskId === taskId && e.date === date));
+  const inCell = (e: Entry) => e.taskId === taskId && e.date === date;
+  const cell = data.entries.filter(inCell);
+  const rest = data.entries.filter((e) => !inCell(e));
   if (minutes <= 0) return { ...data, entries: rest };
-  return { ...data, entries: [...rest, { id: newId(), taskId, date, minutes, source: 'manual' }] };
+  const sum = (list: Entry[]) => list.reduce((s, e) => s + e.minutes, 0);
+  if (cell.length > 0 && formatMinutes(sum(cell)) === formatMinutes(minutes)) return data;
+  const sessions = cell.filter((e) => e.source === 'timer' && e.startedAt && e.endedAt);
+  const difference = minutes - sum(sessions);
+  const manual: Entry[] = Math.abs(difference) > 1e-6 ? [{ id: newId(), taskId, date, minutes: difference, source: 'manual' }] : [];
+  return { ...data, entries: [...rest, ...sessions, ...manual] };
 }

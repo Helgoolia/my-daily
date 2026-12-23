@@ -14,7 +14,7 @@ export type Entry = {
   id: string;
   taskId: string;
   date: ISODate;
-  minutes: number; // 1:30 = 90; timer sessions keep seconds as a fraction (25 s = 0.4167)
+  minutes: number; // 1:30 = 90; timer sessions keep seconds as a fraction (25 s = 0.4167); manual can be negative (cell typed below its sessions)
   source: 'timer' | 'manual' | 'import';
   importId?: string;
   /** Timer sessions only (since 30 Nov 2026): clock times of the session, kept for v2 (show "10:15–12:40"). Not shown yet. */
